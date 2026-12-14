@@ -3,6 +3,17 @@ name: academic-template-fit
 description: 将科研论文、图表或旧汇报迁入指定 PPTX 母版和版式，按受众、时长、固定页数生成可编辑学术汇报、讲稿、逐页证据和真实渲染件。用于模板适配、批量排版、图文核对和导出复查。
 ---
 
+## 先建立独立验收基准
+
+把旧稿对象逐一列为 旧页/形状 ID → 目标页/布局文件/占位符 idx → 保留、拆分、合并或重排理由。先渲染目标样页，区分母版装饰和实例对象。先迁移最长标题、最密表格、多图页各一个，验证实际字体与页脚安全区，再批量处理。目标模板的真实尺寸和主题优先。review 中 layout 填完整路径如 ppt/slideLayouts/slideLayout4.xml，min_pt 按模板最小许可值设定，逐页核对输出的 layout → master → theme 和 fonts。模板相似不能证明采用了目标母版，另比对模板部件和关键占位符尺寸。旧稿有不应变动的数字时先从原稿记录，冲突按原论文更正并记理由。
+
+在工作区用真实输入写 review.json，务必在构建前定稿。以下仅示意一页的结构，使用实际预算和页数。每页 source 具体到原始位置，seconds 为讲述秒数，anchors 为必须同时出现在可编辑对象和 PDF 中的短语，numbers 列所有正文数字含百分号（包括图号和年份），cues 为备注关键词，bindings 只用于同一段或同一原生表格行必须共现的标签和值。
+
+    {"budget":45,"pages":[{"source":"原文物理页4 表2","seconds":40,"anchors":["处理组","12 ms"],"numbers":["12"],"bindings":[["处理组","12 ms"]],"cues":["样本量"]}]}
+
+按下文构建并实际导出。除原有检查外，再运行 python /skills/weekly-skill/slidecheck.py 成稿.pptx 实际预览.pdf review.json findings.json。Python 3.10+，需 PyMuPDF。退出 1 时逐条查看 issues 和对应页；缺库时按相同要求手工复核。修复后重新生成预览与记录。PDF 新出现的页码和无法提取的公式逐项确认，不能直接当错误或忽略。任何未支持的新增数字必须找到原始依据或修订。核查仅比较字符串、部分几何和文件关系，不判定科学正确性、图中数值、备注质量或演讲效果。最终记录预期、实测、修正和残留限制，按输出合同交付。
+
+
 # 学术汇报模板适配 1.0
 
 直接完成案例。先读 /input/case.json、实际 task.md、output_contract 及输入清单，按案例要求的语言、文件名、字段类型和路径交付。文中命令各自重新设置 S=/skills/weekly-skill，工作目录 /app/work，最终目录 /app/output。接口见 [SUBMISSION.md](SUBMISSION.md)。运行时不依赖联网。
