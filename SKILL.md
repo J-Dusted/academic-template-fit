@@ -3,6 +3,18 @@ name: academic-template-fit
 description: 将科研论文、图表或旧汇报迁入指定 PPTX 母版和版式，按受众、时长、固定页数生成可编辑学术汇报、讲稿、逐页证据和真实渲染件。用于模板适配、批量排版、图文核对和导出复查。
 ---
 
+## 本题执行顺序
+
+先核对目标母版与旧稿的差异。用 adapt.py inspect 读目标槽位，按版式文件数字后缀选择 layout。新稿用目标模板来建，旧稿的每个对象要能指向新槽位或有舍弃依据。标题占位符保留继承。每种版式挑内容最长的一页试排，导出看换行后再铺全册。证据、方法图、局限和结论页分别选适配的版式，不要为了省事全换成空白页。
+
+在 /app/work 执行，S=/skills/weekly-skill。先读 /input/case.json、task.md 和实际输入，锁定受众、时长、页数、文件名、必需对象和 output_contract。优先生成完整可编辑稿及真实预览。最终保存 /app/output/result.json 和合同指定附件。辅助审计文件按需留在工作区。
+
+### 补图与验收
+
+- 需要原生图表、可编辑表或原文局部图时，先在母版版心内预留空槽。运行 python "$S/visual.py" 首稿.pptx visuals.json enriched。用 enriched/deck.pptx 作为下一步输入。位置单位英寸，命令及示例见 VISUAL.md。仅文字修订可跳过。
+- 根据原文独立编 review.json，已有计划可用脚本一次生成并人工核回原文。运行 python "$S/proof.py" 成稿.pptx review.json proof1。会实际调用 LibreOffice、内置 slidecheck 检查，并按页输出 PNG、editable.json、checks.json 和 reviewed.json。已有本轮真实 PDF 时在命令末尾加 PDF 路径。验收异常退出 1，先看 issues 再修复重导出。若依赖缺失或时间不足，优先用现有工具保存成稿、备注、页级映射和可取得的真实预览。
+- 将审计页表与讲稿合并为最终证据附件。区分原始结果、转述、解释和推导。对照实际模板、旧稿、原文和逐页预览修正偏差，记录仍未验证项。不要宣称机器核对已证明内容正确。
+
 ## 先建立独立验收基准
 
 把旧稿对象逐一列为 旧页/形状 ID → 目标页/布局文件/占位符 idx → 保留、拆分、合并或重排理由。先渲染目标样页，区分母版装饰和实例对象。先迁移最长标题、最密表格、多图页各一个，验证实际字体与页脚安全区，再批量处理。目标模板的真实尺寸和主题优先。review 中 layout 填完整路径如 ppt/slideLayouts/slideLayout4.xml，min_pt 按模板最小许可值设定，逐页核对输出的 layout → master → theme 和 fonts。模板相似不能证明采用了目标母版，另比对模板部件和关键占位符尺寸。旧稿有不应变动的数字时先从原稿记录，冲突按原论文更正并记理由。
@@ -11,7 +23,7 @@ description: 将科研论文、图表或旧汇报迁入指定 PPTX 母版和版�
 
     {"budget":45,"pages":[{"source":"原文物理页4 表2","seconds":40,"anchors":["处理组","12 ms"],"numbers":["12"],"bindings":[["处理组","12 ms"]],"cues":["样本量"]}]}
 
-按下文构建并实际导出。除原有检查外，再运行 python /skills/weekly-skill/slidecheck.py 成稿.pptx 实际预览.pdf review.json findings.json。Python 3.10+，需 PyMuPDF。退出 1 时逐条查看 issues 和对应页；缺库时按相同要求手工复核。修复后重新生成预览与记录。PDF 新出现的页码和无法提取的公式逐项确认，不能直接当错误或忽略。任何未支持的新增数字必须找到原始依据或修订。核查仅比较字符串、部分几何和文件关系，不判定科学正确性、图中数值、备注质量或演讲效果。最终记录预期、实测、修正和残留限制，按输出合同交付。
+
 
 
 # 学术汇报模板适配 1.0
